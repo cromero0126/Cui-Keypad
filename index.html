@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>My Code</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Delius+Swash+Caps&family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+  :root{
+    --paper:#FAF6EF;
+    --ink:#2B2A28;
+    --slot-empty:#E4DFD3;
+    --slot-border:#C9C2B2;
+    --key:#FFFFFF;
+    --key-border:#DAD3C4;
+    --key-press:#F0EBDE;
+    --good-spot:#4C9A6B;
+    --good-digit:#E0A93C;
+    --bad:#D9D2C2;
+    --clear:#C9584A;
+    --enter:#3F7D5C;
+    --shadow: 0 2px 0 rgba(43,42,40,0.12);
+  }
+
+  *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
+
+  html,body{
+    height:100%;
+    margin:0;
+    background:var(--paper);
+    font-family: 'Baloo 2', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+    color:var(--ink);
+    overscroll-behavior:none;
+    user-select:none;
+  }
+
+  body{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-start;
+    padding: 28px 16px 20px;
+    min-height:100%;
+  }
+
+  .greeting{
+    font-family: 'Delius Swash Caps', cursive;
+    font-size:34px;
+    color:#D9736A;
+    text-align:center;
+    margin-bottom:4px;
+    line-height:1.2;
+  }
+
+  .heart{
+    display:inline-block;
+    animation: heartbeat 1.4s ease-in-out infinite;
+  }
+  @keyframes heartbeat{
+    0%, 100%{ transform:scale(1); }
+    15%{ transform:scale(1.25); }
+    30%{ transform:scale(1); }
+    45%{ transform:scale(1.18); }
+    60%{ transform:scale(1); }
+  }
+
+  .eyebrow{
+    font-size:13px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:#9C9382;
+    font-weight:700;
+    margin-bottom:6px;
+  }
+
+  h1{
+    font-size:26px;
+    margin:0 0 22px;
+    font-weight:800;
+    text-align:center;
+  }
+
+  .slots{
+    display:flex;
+    gap:10px;
+    margin-bottom:22px;
+  }
+
+  .slot{
+    width:44px;
+    height:56px;
+    border-radius:12px;
+    background:var(--slot-empty);
+    border:2px solid var(--slot-border);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:28px;
+    font-weight:800;
+    transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+  }
+
+  .slot.filled{
+    background:var(--key);
+    border-color:var(--ink);
+  }
+
+  .slot.pop{
+    animation: pop 0.18s ease;
+  }
+
+  @keyframes pop{
+    0%{transform:scale(1);}
+    40%{transform:scale(1.15);}
+    100%{transform:scale(1);}
+  }
+
+  .slot.good-spot{
+    background:var(--good-spot);
+    border-color:var(--good-spot);
+    color:white;
+  }
+  .slot.good-digit{
+    background:var(--good-digit);
+    border-color:var(--good-digit);
+    color:white;
+  }
+  .slot.bad{
+    background:var(--bad);
+    border-color:var(--bad);
+    color:#8A8374;
+  }
+
+  .feedback{
+    min-height:26px;
+    font-size:16px;
+    font-weight:700;
+    text-align:center;
+    margin-bottom:14px;
+    color:#7A7263;
+  }
+
+  .pad{
+    display:grid;
+    grid-template-columns: repeat(3, 84px);
+    grid-template-rows: repeat(4, 68px);
+    gap:12px;
+  }
+
+  .key{
+    background:var(--key);
+    border:2px solid var(--key-border);
+    border-radius:16px;
+    font-size:30px;
+    font-weight:800;
+    color:var(--ink);
+    box-shadow: var(--shadow);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:inherit;
+    transition: transform 0.06s ease, box-shadow 0.06s ease;
+    touch-action: manipulation;
+    cursor:pointer;
+  }
+
+  .key:active, .key.pressed{
+    transform: translateY(2px);
+    box-shadow:none;
+    background:var(--key-press);
+  }
+
+  .key.clear{
+    font-size:15px;
+    letter-spacing:0.04em;
+    color:var(--clear);
+    border-color:var(--clear);
+  }
+  .key.clear:active, .key.clear.pressed{
+    background: #FBEAE7;
+  }
+
+  .key.enter{
+    font-size:15px;
+    letter-spacing:0.04em;
+    color:white;
+    background:var(--enter);
+    border-color:var(--enter);
+  }
+  .key.enter:active, .key.enter.pressed{
+    background: #2E5E44;
+  }
+
+  .key.enter:disabled{
+    opacity:0.4;
+  }
+
+  .shake{
+    animation: shake 0.4s ease;
+  }
+  @keyframes shake{
+    0%,100%{transform:translateX(0);}
+    20%{transform:translateX(-8px);}
+    40%{transform:translateX(8px);}
+    60%{transform:translateX(-6px);}
+    80%{transform:translateX(6px);}
+  }
+
+  /* Celebration overlay */
+  .overlay{
+    position:fixed;
+    inset:0;
+    background: var(--paper);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:24px;
+    opacity:0;
+    pointer-events:none;
+    transition: opacity 0.3s ease;
+    z-index:10;
+  }
+  .overlay.show{
+    opacity:1;
+    pointer-events:auto;
+  }
+
+  .big-star{
+    font-size:78px;
+    margin-bottom:8px;
+    animation: burst 0.5s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes burst{
+    0%{transform:scale(0) rotate(-15deg); opacity:0;}
+    100%{transform:scale(1) rotate(0deg); opacity:1;}
+  }
+
+  .overlay h2{
+    font-size:32px;
+    margin:0 0 8px;
+    font-weight:800;
+    color:var(--good-spot);
+  }
+  .overlay p{
+    font-size:16px;
+    color:#7A7263;
+    margin:0 0 26px;
+    font-weight:600;
+  }
+
+  .again-btn{
+    background:var(--enter);
+    color:white;
+    border:none;
+    border-radius:16px;
+    padding:14px 30px;
+    font-size:17px;
+    font-weight:800;
+    font-family:inherit;
+    box-shadow: 0 3px 0 rgba(43,42,40,0.2);
+  }
+  .again-btn:active{
+    transform:translateY(2px);
+    box-shadow:none;
+  }
+
+  .confetti{
+    position:fixed;
+    top:-10px;
+    width:8px;
+    height:14px;
+    border-radius:2px;
+    opacity:0.9;
+    animation: fall linear forwards;
+    z-index:11;
+  }
+  @keyframes fall{
+    to{ transform: translateY(110vh) rotate(360deg); opacity:0.4; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+  <div class="greeting">Hello Ariella <span class="heart">💕</span></div>
+  <div class="eyebrow">Practice Time</div>
+  <h1>Enter Your Code</h1>
+
+  <div class="slots" id="slots">
+    <div class="slot" data-i="0"></div>
+    <div class="slot" data-i="1"></div>
+    <div class="slot" data-i="2"></div>
+    <div class="slot" data-i="3"></div>
+    <div class="slot" data-i="4"></div>
+    <div class="slot" data-i="5"></div>
+  </div>
+
+  <div class="feedback" id="feedback">&nbsp;</div>
+
+  <div class="pad" id="pad">
+    <button type="button" class="key" data-val="7">7</button>
+    <button type="button" class="key" data-val="8">8</button>
+    <button type="button" class="key" data-val="9">9</button>
+    <button type="button" class="key" data-val="4">4</button>
+    <button type="button" class="key" data-val="5">5</button>
+    <button type="button" class="key" data-val="6">6</button>
+    <button type="button" class="key" data-val="1">1</button>
+    <button type="button" class="key" data-val="2">2</button>
+    <button type="button" class="key" data-val="3">3</button>
+    <button type="button" class="key clear" data-action="clear">CLEAR</button>
+    <button type="button" class="key" data-val="0">0</button>
+    <button type="button" class="key enter" data-action="enter">ENTER</button>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <div class="big-star">⭐</div>
+    <h2>You did it!</h2>
+    <p>That's your code, right every time.</p>
+    <button type="button" class="again-btn" id="again">Practice Again</button>
+  </div>
+
+<script>
+  const CODE = "153022";
+  const slotsEl = document.getElementById('slots');
+  const slots = Array.from(document.querySelectorAll('.slot'));
+  const feedbackEl = document.getElementById('feedback');
+  const pad = document.getElementById('pad');
+  const overlay = document.getElementById('overlay');
+  const againBtn = document.getElementById('again');
+
+  let entered = [];
+  let locked = false;
+
+  function vibrate(pattern){
+    if(navigator.vibrate){ navigator.vibrate(pattern); }
+  }
+
+  // Simple WebAudio beeps so no external assets are needed
+  let audioCtx;
+  function tone(freq, duration, type='sine', delay=0){
+    try{
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if(audioCtx.state === 'suspended'){ audioCtx.resume(); }
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, audioCtx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.15, audioCtx.currentTime + delay + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + delay + duration);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + delay);
+      osc.stop(audioCtx.currentTime + delay + duration + 0.02);
+    }catch(e){}
+  }
+
+  function playKeySound(){
+    tone(520, 0.06, 'sine');
+  }
+
+  function playSuccessSound(){
+    tone(523.25, 0.14, 'sine', 0);
+    tone(659.25, 0.14, 'sine', 0.12);
+    tone(783.99, 0.22, 'sine', 0.24);
+  }
+
+  function playTryAgainSound(){
+    tone(300, 0.18, 'sine', 0);
+    tone(220, 0.22, 'sine', 0.12);
+  }
+
+  function renderSlots(){
+    slots.forEach((slot, i) => {
+      slot.classList.remove('good-spot','good-digit','bad');
+      if(entered[i] !== undefined){
+        slot.textContent = entered[i];
+        slot.classList.add('filled');
+      } else {
+        slot.textContent = '';
+        slot.classList.remove('filled');
+      }
+    });
+  }
+
+  function pressAnim(el){
+    el.classList.add('pressed');
+    setTimeout(() => el.classList.remove('pressed'), 100);
+  }
+
+  function addDigit(d){
+    if(locked) return;
+    if(entered.length >= 6) return;
+    entered.push(d);
+    renderSlots();
+    const slot = slots[entered.length - 1];
+    slot.classList.add('pop');
+    setTimeout(() => slot.classList.remove('pop'), 180);
+    playKeySound();
+    vibrate(10);
+    feedbackEl.textContent = '\u00A0';
+  }
+
+  function clearAll(){
+    if(locked) return;
+    entered = [];
+    renderSlots();
+    feedbackEl.textContent = '\u00A0';
+  }
+
+  function checkCode(){
+    if(locked) return;
+    if(entered.length < 6){
+      feedbackEl.textContent = "Enter all 6 numbers first";
+      slotsEl.classList.add('shake');
+      setTimeout(() => slotsEl.classList.remove('shake'), 400);
+      return;
+    }
+
+    const guess = entered.join('');
+    if(guess === CODE){
+      celebrate();
+      return;
+    }
+
+    // Mastermind-style scoring, position-based
+    const codeArr = CODE.split('');
+    const guessArr = entered.slice();
+    const result = new Array(6).fill('bad');
+    const codeUsed = new Array(6).fill(false);
+
+    // First pass: exact matches
+    for(let i = 0; i < 6; i++){
+      if(guessArr[i] === codeArr[i]){
+        result[i] = 'good-spot';
+        codeUsed[i] = true;
+      }
+    }
+    // Second pass: right digit, wrong spot
+    for(let i = 0; i < 6; i++){
+      if(result[i] === 'good-spot') continue;
+      for(let j = 0; j < 6; j++){
+        if(!codeUsed[j] && guessArr[i] === codeArr[j]){
+          result[i] = 'good-digit';
+          codeUsed[j] = true;
+          break;
+        }
+      }
+    }
+
+    slots.forEach((slot, i) => {
+      slot.classList.add(result[i]);
+    });
+
+    const exactCount = result.filter(r => r === 'good-spot').length;
+    if(exactCount === 0){
+      feedbackEl.textContent = "Not quite — try again!";
+    } else {
+      feedbackEl.textContent = `${exactCount} number${exactCount === 1 ? '' : 's'} in the right spot!`;
+    }
+
+    playTryAgainSound();
+    vibrate([40, 60, 40]);
+
+    locked = true;
+    setTimeout(() => {
+      entered = [];
+      renderSlots();
+      locked = false;
+    }, 1400);
+  }
+
+  function celebrate(){
+    locked = true;
+    playSuccessSound();
+    vibrate([60, 40, 60, 40, 120]);
+    overlay.classList.add('show');
+    launchConfetti();
+  }
+
+  function launchConfetti(){
+    const colors = ['#4C9A6B', '#E0A93C', '#D9736A', '#6FA8C9', '#F4D35E'];
+    for(let i = 0; i < 40; i++){
+      const piece = document.createElement('div');
+      piece.className = 'confetti';
+      piece.style.left = Math.random() * 100 + 'vw';
+      piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+      piece.style.animationDuration = (2 + Math.random() * 1.5) + 's';
+      piece.style.animationDelay = (Math.random() * 0.4) + 's';
+      document.body.appendChild(piece);
+      setTimeout(() => piece.remove(), 4000);
+    }
+  }
+
+  function handleKeyActivation(btn){
+    pressAnim(btn);
+    if(btn.dataset.val !== undefined){
+      addDigit(btn.dataset.val);
+    } else if(btn.dataset.action === 'clear'){
+      clearAll();
+    } else if(btn.dataset.action === 'enter'){
+      checkCode();
+    }
+  }
+
+  // Bind directly to each key with pointerup, the most reliable single
+  // event across iOS Safari, Chrome, and desktop browsers alike.
+  // Falls back to click for any browser without Pointer Events support.
+  const supportsPointer = window.PointerEvent !== undefined;
+  document.querySelectorAll('.key').forEach((btn) => {
+    btn.addEventListener(supportsPointer ? 'pointerup' : 'click', (e) => {
+      e.preventDefault();
+      handleKeyActivation(btn);
+    });
+  });
+
+  againBtn.addEventListener(supportsPointer ? 'pointerup' : 'click', (e) => {
+    e.preventDefault();
+    overlay.classList.remove('show');
+    entered = [];
+    locked = false;
+    renderSlots();
+    feedbackEl.textContent = '\u00A0';
+  });
+
+  renderSlots();
+</script>
+</body>
+</html>
